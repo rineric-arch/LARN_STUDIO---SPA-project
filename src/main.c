@@ -4,15 +4,23 @@
 #include "pacientes.h"
 #include "atendimentos.h"
 #include "estruturas.h"
-int main()
+#include "relatorio.h"
+struct paciente *pacientes = NULL;
+int totalPacientes = 0;
+int capacidadePacientes = 0;
+struct atendimento *atendimentos = NULL;
+int totalAtendimentos = 0;
+int capacidadeAtendimentos = 0;
+
+int main(void)
 {
-    
+
     int opcaomenu;
-    
+
         do
         {
             limparTela();
-            
+
         printf("\n   ===MENU SPA===   \n"
         "1.Cadastro de paciente\n"
         "2.lista de pacientes\n"
@@ -20,10 +28,11 @@ int main()
         "4.Gerenciar cadastro de paciente\n"
         "5.Fila de espera\n"
         "6.Gerenciar atendimento\n"
+        "7.Gerar relatorio\n"
         "0.sair \n"
                  );
-    scanf("%d", &opcaomenu);
-    
+    opcaomenu = lerInteiroValido("Escolha: ", 0, 7);
+
             switch (opcaomenu)
             {
             case 1:
@@ -31,7 +40,7 @@ int main()
                 break;
 
             case 2:
-                    listarPaciente();
+                    listarPaciente(pacientes, totalPacientes);
                 break;
 
             case 3:
@@ -40,29 +49,36 @@ int main()
 
             case 4:
                     gerenciarCadastro();
-                break;  
+                break;
 
             case 5:
                     filadeEspera();
+                    pausarTela();
                 break;
 
             case 6:
                     gerenciarAtendimento();
                 break;
-            
+
+            case 7:
+                    gerarRelatorio(pacientes, totalPacientes, atendimentos, totalAtendimentos);
+                    pausarTela();
+                break;
             case 0:
                     printf("encerrando o programa\n");
                 break;
-           
+
             default:
                     printf("opção invalida\n");
-                    system("pause");
+                    pausarTela();
                 break;
             }
         }
         while (opcaomenu != 0);
-        
-        
+
+
+        free(pacientes);
+        free(atendimentos);
         return 0;
-   
+
 }

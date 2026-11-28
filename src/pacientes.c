@@ -1,42 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "pacientes.h"
+#include "atendimentos.h"
 #include "interface.h"
-#include "estruturas.h"
-void cadastrarPaciente()
-{
-    int opcaocadastro;
-do
-{
-     limparTela();
-
-     printf(
-      "1.Cadastrar novo paciente\n"
-      "0.Retornar ao menu\n"
-            );
-             scanf("%d", &opcaocadastro);
-      switch (opcaocadastro)
-      {
-      case 1:
-         //adicionar struct aqui//
-        break;
-      case 0:
-        break;
-      default:
-        printf("opção invalida\n");
-        system("pause");
-        break;
-                                      }
-         } while (opcaocadastro != 0);
- 
- 
-}
-
-void listarPaciente()
+void listarPaciente(const struct paciente pacientes[], int quantidade)
 {
     int opcaolistar;
     int statusSelecionado = 0;
     int filtroSelecionado = 0;
+    int valorFiltroselecionado = 0;
     int ordenacaoSelecionada = 0;
     const char *nomesStatus[] = {
         "Todos",
@@ -47,8 +20,19 @@ void listarPaciente()
     const char *nomesFiltro[] = {
         "Sem filtro",
         "Classificacao",
-        "Setor",
-        
+        "Setor"
+
+    };
+    const char *nomesValorfiltro[] = {
+        "",
+        "clinica",
+        "pediatria",
+        "ortopedia",
+        "emergencia"
+    };
+
+    const char *nomesClassificacao[] = {
+        "", "Emergencia", "Urgente", "Pouco urgente"
     };
     const char *nomesOrdenacao[] = {
         "Ordenacao atual",
@@ -56,23 +40,33 @@ void listarPaciente()
         "Por codigo",
         "Por Prioridade"
     };
-    
+
 do
 {
    limparTela();
+   const char *textoValorFiltro = "";
+
+if (filtroSelecionado == 1)
+{
+    textoValorFiltro = nomesClassificacao[valorFiltroselecionado];
+}
+else if (filtroSelecionado == 2)
+{
+    textoValorFiltro = nomesValorfiltro[valorFiltroselecionado];
+}
    printf(
     "\n ===LISTAR PACIENTES=== \n"
     "Status: %s\n"
-    "Filtro adicional:%s\n"
+    "Filtro adicional: %s %s\n"
     "Ordenacao: %s\n"
     "1.Selecionar status\n"
     "2.Selecionar filtro adicional\n"
     "3.Selecionar ordenacao\n"
     "4.Mostrar Resultado\n"
     "0.Retornar ao menu\n",
-    nomesStatus[statusSelecionado], nomesFiltro[filtroSelecionado], nomesOrdenacao[ordenacaoSelecionada]
+    nomesStatus[statusSelecionado], nomesFiltro[filtroSelecionado], textoValorFiltro, nomesOrdenacao[ordenacaoSelecionada]
          );
-         scanf("%d",&opcaolistar);
+         opcaolistar = lerInteiroValido("Escolha: ", 0, 4);
     switch (opcaolistar)
     {
     case 1:
@@ -87,7 +81,7 @@ do
         "Escolha: "
     );
 
-    if (scanf("%d", &novoStatus) == 1)
+    if ((novoStatus = lerInteiroValido("Escolha: ", 0, 3)) >= 0)
     {
         if (novoStatus >= 0 && novoStatus <= 3)
         {
@@ -96,7 +90,7 @@ do
         else
         {
             printf("Status invalido.\n");
-            system("pause");
+            pausarTela();
         }
     }
 
@@ -110,16 +104,56 @@ do
         "1. Classificacao\n"
         "2.Setor\n"
          );
-    if(scanf("%d",&novoFiltro) == 1)
+    if ((novoFiltro = lerInteiroValido("Escolha: ", 0, 2)) >= 0)
     {
-        if(novoFiltro >= 0 && novoFiltro <= 3)
+        if(novoFiltro >= 0 && novoFiltro <= 2)
         {
-            filtroSelecionado = novoFiltro;
+           if (novoFiltro == 0)
+{
+    filtroSelecionado = 0;
+    valorFiltroselecionado = 0;
+}
+            else if (novoFiltro == 1)
+            {
+                int classificacao;
+                printf("\n1.Emergencia\n2.Urgente\n3.Pouco urgente\n");
+                classificacao = lerInteiroValido("Escolha: ", 1, 3);
+                filtroSelecionado = novoFiltro;
+                valorFiltroselecionado = classificacao;
+            }
+            else if (novoFiltro == 2)
+            {
+
+                int setor;
+                printf(
+                "\nSelecione o setor:\n"
+                "1.clinica\n"
+                "2.pediatria\n"
+                "3.ortepedia\n"
+                "4.emergencia\n"
+                );
+                    if ((setor = lerInteiroValido("Escolha: ", 1, 4)) >= 1)
+                    {
+                        if (setor < 1 || setor > 4)
+                        {
+                             printf("Nao e uma opcao valida.\n");
+                                 pausarTela();
+                        }
+                        else
+                        {
+                            filtroSelecionado = novoFiltro;
+                            valorFiltroselecionado = setor;
+                        }
+}
+
+            }
+
+
         }
         else
         {
              printf("Filtro invalido.\n");
-            system("pause");
+            pausarTela();
         }
 
     }
@@ -134,7 +168,7 @@ do
             "2.Por codigo\n"
             "3.Por prioridade\n"
         );
-        if(scanf("%d", &novaOrdenacao) == 1)
+        if ((novaOrdenacao = lerInteiroValido("Escolha: ", 0, 3)) >= 0)
         {
             if (novaOrdenacao >= 0 && novaOrdenacao <= 3)
             {
@@ -143,36 +177,136 @@ do
             else
             {
                 printf("ordenacao invalida.\n");
-                system("pause");
+                pausarTela();
             }
-            
+
         }
        }
         break;
     case 4:
-        //adicionar funcionalidade relacionada ao filtro de lista//
-         /*
-     * 1. Verificar se existem pacientes.
-     *    Se não houver, mostrar mensagem.
-     *
-     * 2. Selecionar os pacientes que correspondem:
-     *    - ao statusSelecionado;
-     *    - ao filtroSelecionado e seu valor.
-     *
-     * 3. Ordenar os selecionados conforme
-     *    ordenacaoSelecionada, sem alterar a fila original.
-     *
-     * 4. Exibir o resultado.
-     *    Se nenhum passar pelos filtros, informar isso.
-     */
+    {
 
-    system("pause");
+     if (quantidade == 0)
+       {
+        printf("nenhum paciente cadastrado.\n");
+        pausarTela();
+        break;
+       }
+
+ int indiceSelecionados[quantidade];
+int j = 0;
+printf("Pacientes cadastrados: %d\n", quantidade);
+    for (int i = 0; i < quantidade; i++)
+    {
+
+
+            if (statusSelecionado == 0 || pacientes[i].status == statusSelecionado)
+        {
+            if (filtroSelecionado == 0 ||(filtroSelecionado == 1 && pacientes[i].classificacao == valorFiltroselecionado) || (filtroSelecionado == 2 && pacientes[i].setor == valorFiltroselecionado))
+            {
+                indiceSelecionados[j] = i;
+                j++;
+            }
+
+        }
+}
+        if (ordenacaoSelecionada == 1)
+        {
+            for (int passagem = 0; passagem < j - 1; passagem++)
+            {
+                for (int k = 0; k < j - 1 - passagem; k++)
+                {
+                    if (strcmp(pacientes[indiceSelecionados[k]].nome, pacientes[indiceSelecionados[k + 1]].nome) > 0)
+                    {
+                        int auxiliar = indiceSelecionados[k];
+                        indiceSelecionados[k] = indiceSelecionados[k + 1];
+                        indiceSelecionados[k + 1] = auxiliar;
+                    }
+                }
+            }
+        }
+        else if (ordenacaoSelecionada == 2)
+        {
+            for (int passagem = 0; passagem < j - 1; passagem++)
+            {
+                for (int k = 0; k < j - 1 - passagem; k++)
+                {
+                    if (strcmp(pacientes[indiceSelecionados[k]].codigo_paciente, pacientes[indiceSelecionados[k + 1]].codigo_paciente) > 0)
+                    {
+                        int auxiliar = indiceSelecionados[k];
+                        indiceSelecionados[k] = indiceSelecionados[k + 1];
+                        indiceSelecionados[k + 1] = auxiliar;
+                    }
+                }
+            }
+        }
+        else if (ordenacaoSelecionada == 3)
+        {
+            for (int passagem = 0; passagem < j - 1; passagem++)
+            {
+                for (int k = 0; k < j - 1 - passagem; k++)
+                {
+                    if (pacientes[indiceSelecionados[k]].prioridade > pacientes[indiceSelecionados[k + 1]].prioridade)
+                    {
+                        int auxiliar = indiceSelecionados[k];
+                        indiceSelecionados[k] = indiceSelecionados[k + 1];
+                        indiceSelecionados[k + 1] = auxiliar;
+                    }
+                }
+            }
+        }
+
+        if (j == 0)
+{
+    printf("Nenhum paciente corresponde aos filtros.\n");
+    pausarTela();
+    break;
+}
+else
+{
+    for (int k = 0; k < j; k++)
+    {
+        int indice = indiceSelecionados[k];
+
+        const char *unidade = "anos";
+        if (pacientes[indice].unidade_idade == MESES)
+        {
+            unidade = "meses";
+        }
+        printf(
+            "\n----------------------------\n"
+            "Nome: %s\n"
+            "Codigo/CPF: %s\n"
+            "Idade: %d (%s)\n"
+            "Sintomas: %s\n"
+            "Setor: %d\n"
+            "Classificacao: %d\n"
+            "Prioridade: %d\n"
+            "Ordem de chegada: %d\n"
+            "Status: %d\n",
+            pacientes[indice].nome,
+            pacientes[indice].codigo_paciente,
+            pacientes[indice].idade,
+            unidade,
+            pacientes[indice].sintomas,
+            pacientes[indice].setor,
+            pacientes[indice].classificacao,
+            pacientes[indice].prioridade,
+            pacientes[indice].ordem_chegada,
+            pacientes[indice].status
+        );
+    }
+}
+printf("Pacientes selecionados: %d\n", j);
+pausarTela();
+}
+
         break;
     case 0:
         break;
     default:
-        printf("opção invalida\n");
-        system("pause");
+        printf("opÃ§Ã£o invalida\n");
+        pausarTela();
         break;
     }
 
@@ -180,7 +314,7 @@ do
 
 }
 
-void buscarPaciente()
+void buscarPaciente(void)
 {
     int opcaobuscar;
     do
@@ -192,32 +326,31 @@ void buscarPaciente()
         "3.Buscar paciente pelo codigo\n"
         "0.Retornar ao menu\n"
               );
-        scanf("%d", &opcaobuscar);
+        opcaobuscar = lerInteiroValido("Escolha: ", 0, 3);
         switch (opcaobuscar)
         {
         case 1:
-            //adicionar funçao relacionada ao filtro de busca
+            //adicionar funÃ§ao relacionada ao filtro de busca
             break;
         case 2:
-            //adicionar funçao relacionada ao filtro de busca
+            //adicionar funÃ§ao relacionada ao filtro de busca
             break;
         case 3:
-            //adicionar funçao relacionada ao filtro de busca
+            //adicionar funÃ§ao relacionada ao filtro de busca
             break;
         case 0:
             break;
         default:
-            printf("opção invalida\n");
-            system("pause");
+            printf("opÃ§Ã£o invalida\n");
+            pausarTela();
             break;
         }
 
-
     } while (opcaobuscar !=0);
-    
+
 }
 
-void gerenciarCadastro()
+void gerenciarCadastro(void)
 {
     int opcaogerenciar;
     do
@@ -228,23 +361,24 @@ void gerenciarCadastro()
         "2.Excluir cadastro\n"
         "0.Retornar ao menu\n"
               );
-        scanf("%d", &opcaogerenciar);
+        opcaogerenciar = lerInteiroValido("Escolha: ", 0, 2);
         switch (opcaogerenciar)
         {
         case 1:
-            //adicionar funçao relacionada a edicao e exclusao do cadastro
+            alterarCadastro(pacientes, totalPacientes);
+            pausarTela();
             break;
         case 2:
-            //adicionar funçao relacionada a edicao e exclusao do cadastro
+            excluirCadastro(&pacientes, &totalPacientes, &capacidadePacientes);
+            pausarTela();
             break;
         case 0:
             break;
         default:
-            printf("opção invalida\n");
-            system("pause");
+            printf("opÃ§Ã£o invalida\n");
+            pausarTela();
             break;
         }
-
 
     } while (opcaogerenciar !=0);
 }

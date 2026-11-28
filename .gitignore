@@ -1,0 +1,7 @@
+/build/
+/src/output/
+*.exe
+*.o
+*.obj
+/relatorio.txt
+__pycache__/

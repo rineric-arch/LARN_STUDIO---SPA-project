@@ -5,7 +5,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-
 struct paciente{
     char nome [200];
     char codigo_paciente[15]; //CPF
@@ -63,7 +62,4 @@ struct atendimento{
 #define EM_ANDAMENTO 1
 #define FINALIZADO 2
 
-
-
 #endif
-
