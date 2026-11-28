@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 struct paciente{
     char nome [200];
@@ -28,8 +29,10 @@ struct atendimento{
     int classificacao; //A cor da pulseira.
     int prioridade; //1,2,3 que faz referência a cor da pulseira.
     int turno;
-    int duracao; // Em minutos.
+    int duracao; // Em segundos.
     int status; //Situação do atendimento.
+    time_t inicio;
+    time_t fim;
 };
 
 // Classificação de risco e prioridade

@@ -49,7 +49,6 @@ void iniciarAtendimento(void){
   int setor;
   int i;
   int indice_primeiro=-1;
-
   printf("INICIANDO ATENDIMENTO\n");
 
   printf("[1]Clínica Geral \n [2]Pediatria \n [3]Ortorpedia \n [4]Emergência");
@@ -112,6 +111,7 @@ void iniciarAtendimento(void){
 
     atendimentos[totalAtendimentos].prioridade=pacientes[indice_primeiro].prioridade;
     atendimentos[totalAtendimentos].turno=lerInteiroValido("Turno (1-Manha, 2-Tarde, 3-Noite, 4-Madrugada): ", 1, 4);
+    atendimentos[totalAtendimentos].inicio = time(NULL);
     atendimentos[totalAtendimentos].duracao=0;
     atendimentos[totalAtendimentos].status=EM_ANDAMENTO;//1=em atendimento
 
@@ -122,7 +122,127 @@ void iniciarAtendimento(void){
 }
 void finalizarAtendimento(void)
 {
-    printf("Finalizacao ainda nao implementada.\n");
+    char codigodg[15];
+    int temAtendimento = 0, cpfEncontrado = 0;
+    for (int i = 0; i < totalAtendimentos; i++)
+    {   
+        
+        if (atendimentos[i].status == EM_ANDAMENTO)
+        {
+            for (int j = 0; j < totalPacientes; j++)
+            {
+                
+              if ( strcmp(atendimentos[i].codigo_paciente, pacientes[j].codigo_paciente) == 0)
+              {
+               const char *unidade = "anos";
+        if (pacientes[j].unidade_idade == MESES)
+        {
+            unidade = "meses";
+        } 
+        printf("pacientes em atendimento:\n");
+               printf(
+            "\n----------------------------\n"
+            "Nome: %s\n"
+            "Codigo/CPF: %s\n"
+            "Idade: %d (%s)\n"
+            "Sintomas: %s\n"
+            "Setor: %d\n"
+            "Classificacao: %d\n"
+            "Prioridade: %d\n"
+            "Ordem de chegada: %d\n"
+            "Status: %d\n",
+            pacientes[j].nome,
+            pacientes[j].codigo_paciente,
+            pacientes[j].idade,
+            unidade,
+            pacientes[j].sintomas,
+            pacientes[j].setor,
+            pacientes[j].classificacao,
+            pacientes[j].prioridade,
+            pacientes[j].ordem_chegada,
+            pacientes[j].status
+               );
+               temAtendimento = 1;
+              }
+               
+            }
+            
+        }
+        
+    }
+                if (temAtendimento == 0)
+               {
+                 printf("Nao ha pacientes em atendimento no momento.\n");
+                return;
+               }
+
+    printf("Digite o CPF para finalizar o atendimento ou 0 para voltar: ");
+   
+  if (scanf("%14s", codigodg) != 1)
+         {
+          printf("Nao foi possivel ler o CPF.\n");
+           return;
+         }
+
+   limparBuffer();
+   if (strcmp(codigodg, "0") == 0)
+   {
+       printf("Finalizacao cancelada.\n");
+       return;
+   }
+   for (int d = 0; d < totalAtendimentos ; d++)
+   { 
+    int horas = 0, minutosTotais = 0;
+    if (strcmp(codigodg, atendimentos[d].codigo_paciente) == 0 && atendimentos[d].status == EM_ANDAMENTO)
+    {   cpfEncontrado = 1;
+        atendimentos[d].fim = time(NULL);
+        double segundosTotais = difftime(atendimentos[d].fim, atendimentos[d].inicio);
+        atendimentos[d].duracao = (int)segundosTotais;
+        minutosTotais = segundosTotais / 60;
+        horas = minutosTotais / 60; 
+        int minutosRestantes = minutosTotais - horas * 60;
+        int segundosRestantes = segundosTotais - minutosTotais * 60;
+        char horarioFinal[9];
+
+            struct tm *horario = localtime(&atendimentos[d].fim);
+
+        if (horario != NULL)
+             {
+                strftime(horarioFinal, sizeof(horarioFinal), "%H:%M:%S", horario);
+             }
+
+         atendimentos[d].status = FINALIZADO;
+
+for (int j = 0; j < totalPacientes; j++)
+    {
+     if (strcmp(pacientes[j].codigo_paciente,
+               atendimentos[d].codigo_paciente) == 0)
+                {
+                     pacientes[j].status = ATENDIDO;
+                     
+                }
+                
+    }
+
+            if (horario != NULL)
+                 {
+                    printf("Horario final do atendimento: %s\n", horarioFinal);
+                 }
+            else
+            {
+                printf("Nao foi possivel exibir o horario final.\n");
+            }
+            printf("tempo total do atendimento: %d:%d:%d\n", horas, minutosRestantes, segundosRestantes);
+            printf("Atendimento finalizado com sucesso.");
+            break;
+    }
+        
+   }
+   if (cpfEncontrado == 0)
+    {
+    printf("CPF nao corresponde a nenhum paciente em atendimento.\n");
+}
+    
 }
 void historicodeAtendimento(void)
 {
