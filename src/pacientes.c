@@ -305,7 +305,7 @@ pausarTela();
     case 0:
         break;
     default:
-        printf("opÃ§Ã£o invalida\n");
+        printf("opcao invalida\n");
         pausarTela();
         break;
     }
@@ -330,18 +330,18 @@ void buscarPaciente(void)
         switch (opcaobuscar)
         {
         case 1:
-            //adicionar funÃ§ao relacionada ao filtro de busca
+            //adicionar funçao relacionada ao filtro de busca
             break;
         case 2:
-            //adicionar funÃ§ao relacionada ao filtro de busca
+            //adicionar funçao relacionada ao filtro de busca
             break;
         case 3:
-            //adicionar funÃ§ao relacionada ao filtro de busca
+            //adicionar funçao relacionada ao filtro de busca
             break;
         case 0:
             break;
         default:
-            printf("opÃ§Ã£o invalida\n");
+            printf("opcao invalida\n");
             pausarTela();
             break;
         }
@@ -375,7 +375,7 @@ void gerenciarCadastro(void)
         case 0:
             break;
         default:
-            printf("opÃ§Ã£o invalida\n");
+            printf("opcao invalida\n");
             pausarTela();
             break;
         }

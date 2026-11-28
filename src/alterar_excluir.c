@@ -6,7 +6,6 @@
 #include "pacientes.h"
 #include "interface.h"
 
-// Funcao numerica feita pela equipe
 int lerInteiroValido(const char *mensagem, int min, int max);
 
 // Localiza um paciente pelo CPF

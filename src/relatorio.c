@@ -119,7 +119,7 @@ void gerarRelatorio(struct paciente pacientes[], int totalPacientes, struct aten
     }
 }
     if(quantidade > 0){
-    tempoMedio = totalTempo / quant;
+    tempoMedio = totalTempo / quant / 60.0f;
     fprintf (arquivo, "\nTempo médio de duração dos atendimentos: %.2f minutos", tempoMedio);
      }else{
         fprintf(arquivo, "\nNão foi possível calcular o tempo médio.\n");
