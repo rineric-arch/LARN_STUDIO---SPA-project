@@ -8,6 +8,7 @@ void cadastrarPaciente(void);
 void listarPaciente(const struct paciente pacientes[], int quantidade);
 void buscarPaciente(void);
 void gerenciarCadastro(void);
+void registrarRetorno(void);
 int alterarCadastro(struct paciente pacientes[], int totalPacientes);
 int excluirCadastro(struct paciente **pacientes, int *totalPacientes, int *capacidadePacientes);
 #endif
