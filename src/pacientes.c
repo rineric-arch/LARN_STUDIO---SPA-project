@@ -374,42 +374,6 @@ pausarTela();
 
 }
 
-void buscarPaciente(void)
-{
-    int opcaobuscar;
-    do
-    {
-        limparTela();
-        printf(
-        "1.Buscar paciente pelo cpf\n"
-        "2.Buscar paciente pelo nome\n"
-        "3.Buscar paciente pelo codigo\n"
-        "0.Retornar ao menu\n"
-              );
-        opcaobuscar = lerInteiroValido("Escolha: ", 0, 3);
-        switch (opcaobuscar)
-        {
-        case 1:
-            //adicionar funçao relacionada ao filtro de busca
-            break;
-        case 2:
-            //adicionar funçao relacionada ao filtro de busca
-            break;
-        case 3:
-            //adicionar funçao relacionada ao filtro de busca
-            break;
-        case 0:
-            break;
-        default:
-            printf("opcao invalida\n");
-            pausarTela();
-            break;
-        }
-
-    } while (opcaobuscar !=0);
-
-}
-
 void gerenciarCadastro(void)
 {
     int opcaogerenciar;
