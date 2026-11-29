@@ -53,7 +53,8 @@ void iniciarAtendimento(void){
 
   printf("[1]Clínica Geral \n [2]Pediatria \n [3]Ortorpedia \n [4]Emergência");
   printf("Digite o setor do paciente:\n");
-  setor = lerInteiroValido("Setor: ", 1, 4);
+  setor = lerInteiroValido("Setor (0 para voltar): ", 0, 4);
+  if (setor == 0) return;
 
 
   for(i=0;i<totalPacientes;i++){
@@ -75,7 +76,26 @@ void iniciarAtendimento(void){
     return;
   }
 
-  printf("Chamando paciente %s para atendimento no setor %d\n", pacientes[indice_primeiro].nome,setor);
+  const char *nomeSetor = "Nao informado";
+  if (setor == CLINICA_GERAL)
+  {
+      nomeSetor = "Clinica geral";
+  }
+  else if (setor == PEDIATRIA)
+  {
+      nomeSetor = "Pediatria";
+  }
+  else if (setor == ORTOPEDIA)
+  {
+      nomeSetor = "Ortopedia";
+  }
+  else if (setor == SETOR_EMERGENCIA)
+  {
+      nomeSetor = "Emergencia";
+  }
+  printf("Chamando paciente %s para atendimento em %s\n", pacientes[indice_primeiro].nome, nomeSetor);
+  int turno = lerInteiroValido("Turno (1-Manha; 2-Tarde; 3-Noite; 4-Madrugada; 0-Cancelar): ", 0, 4);
+  if (turno == 0) return;
 
   if(totalAtendimentos==capacidadeAtendimentos){
     int novaCapacidade;
@@ -110,8 +130,9 @@ void iniciarAtendimento(void){
     strftime(atendimentos[totalAtendimentos].data, sizeof atendimentos[totalAtendimentos].data, "%d/%m/%Y", d);
 
     atendimentos[totalAtendimentos].prioridade=pacientes[indice_primeiro].prioridade;
-    atendimentos[totalAtendimentos].turno=lerInteiroValido("Turno (1-Manha, 2-Tarde, 3-Noite, 4-Madrugada): ", 1, 4);
+    atendimentos[totalAtendimentos].turno=turno;
     atendimentos[totalAtendimentos].inicio = time(NULL);
+    atendimentos[totalAtendimentos].fim=0;
     atendimentos[totalAtendimentos].duracao=0;
     atendimentos[totalAtendimentos].status=EM_ANDAMENTO;//1=em atendimento
 
@@ -134,6 +155,62 @@ void finalizarAtendimento(void)
                 
               if ( strcmp(atendimentos[i].codigo_paciente, pacientes[j].codigo_paciente) == 0)
               {
+        const char *nomeSetor = "Nao informado";
+        if (atendimentos[i].setor == CLINICA_GERAL)
+        {
+            nomeSetor = "Clinica geral";
+        }
+        else if (atendimentos[i].setor == PEDIATRIA)
+        {
+            nomeSetor = "Pediatria";
+        }
+        else if (atendimentos[i].setor == ORTOPEDIA)
+        {
+            nomeSetor = "Ortopedia";
+        }
+        else if (atendimentos[i].setor == SETOR_EMERGENCIA)
+        {
+            nomeSetor = "Emergencia";
+        }
+        const char *nomeClassificacao = "Nao informado";
+        if (atendimentos[i].classificacao == EMERGENCIA)
+        {
+            nomeClassificacao = "Vermelha (Emergencia)";
+        }
+        else if (atendimentos[i].classificacao == URGENTE)
+        {
+            nomeClassificacao = "Amarela (Urgente)";
+        }
+        else if (atendimentos[i].classificacao == POUCO_URGENTE)
+        {
+            nomeClassificacao = "Verde (Pouco urgente)";
+        }
+        const char *nomePrioridade = "Nao informado";
+        if (atendimentos[i].prioridade == EMERGENCIA)
+        {
+            nomePrioridade = "Emergencia";
+        }
+        else if (atendimentos[i].prioridade == URGENTE)
+        {
+            nomePrioridade = "Urgente";
+        }
+        else if (atendimentos[i].prioridade == POUCO_URGENTE)
+        {
+            nomePrioridade = "Pouco urgente";
+        }
+        const char *nomeStatus = "Nao informado";
+        if (pacientes[j].status == AGUARDANDO)
+        {
+            nomeStatus = "Aguardando atendimento";
+        }
+        else if (pacientes[j].status == EM_ATENDIMENTO)
+        {
+            nomeStatus = "Em atendimento";
+        }
+        else if (pacientes[j].status == ATENDIDO)
+        {
+            nomeStatus = "Atendido";
+        }
                const char *unidade = "anos";
         if (pacientes[j].unidade_idade == MESES)
         {
@@ -146,21 +223,21 @@ void finalizarAtendimento(void)
             "Codigo/CPF: %s\n"
             "Idade: %d (%s)\n"
             "Sintomas: %s\n"
-            "Setor: %d\n"
-            "Classificacao: %d\n"
-            "Prioridade: %d\n"
+            "Setor: %s\n"
+            "Classificacao: %s\n"
+            "Prioridade: %s\n"
             "Ordem de chegada: %d\n"
-            "Status: %d\n",
+            "Status: %s\n",
             pacientes[j].nome,
             pacientes[j].codigo_paciente,
             pacientes[j].idade,
             unidade,
             pacientes[j].sintomas,
-            pacientes[j].setor,
-            pacientes[j].classificacao,
-            pacientes[j].prioridade,
+            nomeSetor,
+            nomeClassificacao,
+            nomePrioridade,
             pacientes[j].ordem_chegada,
-            pacientes[j].status
+            nomeStatus
                );
                temAtendimento = 1;
               }
@@ -178,18 +255,38 @@ void finalizarAtendimento(void)
 
     printf("Digite o CPF para finalizar o atendimento ou 0 para voltar: ");
    
-  if (scanf("%14s", codigodg) != 1)
-         {
-          printf("Nao foi possivel ler o CPF.\n");
-           return;
-         }
-
-   limparBuffer();
-   if (strcmp(codigodg, "0") == 0)
-   {
-       printf("Finalizacao cancelada.\n");
-       return;
-   }
+    char entradaCPF[64];
+    if (fgets(entradaCPF, sizeof entradaCPF, stdin) == NULL)
+    {
+        printf("Nao foi possivel ler o CPF.\n");
+        return;
+    }
+    if (strchr(entradaCPF, '\n') == NULL && !feof(stdin))
+    {
+        limparBuffer();
+        printf("CPF muito longo.\n");
+        return;
+    }
+    entradaCPF[strcspn(entradaCPF, "\r\n")] = 0;
+    if (strcmp(entradaCPF, "0") == 0)
+    {
+        printf("Finalizacao cancelada.\n");
+        return;
+    }
+    if (strlen(entradaCPF) != 11)
+    {
+        printf("Digite um CPF com 11 numeros ou 0 para voltar.\n");
+        return;
+    }
+    for (int i = 0; i < 11; i++)
+    {
+        if (entradaCPF[i] < '0' || entradaCPF[i] > '9')
+        {
+            printf("CPF deve conter somente numeros.\n");
+            return;
+        }
+    }
+    strcpy(codigodg, entradaCPF);
    for (int d = 0; d < totalAtendimentos ; d++)
    { 
     int horas = 0, minutosTotais = 0;
@@ -232,7 +329,7 @@ for (int j = 0; j < totalPacientes; j++)
             {
                 printf("Nao foi possivel exibir o horario final.\n");
             }
-            printf("tempo total do atendimento: %d:%d:%d\n", horas, minutosRestantes, segundosRestantes);
+            printf("Tempo total do atendimento: %02d:%02d:%02d\n", horas, minutosRestantes, segundosRestantes);
             printf("Atendimento finalizado com sucesso.");
             break;
     }

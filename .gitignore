@@ -5,3 +5,6 @@
 *.obj
 /relatorio.txt
 __pycache__/
+*.dat
+*.dat.tmp
+*.dat.bak

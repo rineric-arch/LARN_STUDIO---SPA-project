@@ -55,9 +55,10 @@ void filadeEspera(void)
     printf("2. Pediatria\n");
     printf("3. Ortopedia\n");
     printf("4. Emergencia\n");
-    printf("Escolha o setor: ");
+    printf("0. Voltar\n");
 
-    setor = lerInteiroValido("Setor: ", 1, 4);
+    setor = lerInteiroValido("Setor: ", 0, 4);
+    if (setor == 0) return;
 
     if (totalPacientes <= 0 || pacientes == NULL) {
         printf("Nenhum paciente cadastrado.\n");
@@ -99,7 +100,24 @@ void filadeEspera(void)
     }
 
     // Mostra os pacientes na ordem correta
-    printf("\n=== FILA DO SETOR %d ===\n", setor);
+    const char *nomeSetor = "Nao informado";
+    if (setor == CLINICA_GERAL)
+    {
+        nomeSetor = "Clinica geral";
+    }
+    else if (setor == PEDIATRIA)
+    {
+        nomeSetor = "Pediatria";
+    }
+    else if (setor == ORTOPEDIA)
+    {
+        nomeSetor = "Ortopedia";
+    }
+    else if (setor == SETOR_EMERGENCIA)
+    {
+        nomeSetor = "Emergencia";
+    }
+    printf("\n=== FILA: %s ===\n", nomeSetor);
 
     if (quantidade == 0)
         printf("Nenhum paciente aguardando.\n");
@@ -112,8 +130,20 @@ void filadeEspera(void)
         printf("Nome: %s\n", pacientes[pos].nome);
         printf("CPF: %s\n",
                pacientes[pos].codigo_paciente);
-        printf("Prioridade: %d\n",
-               pacientes[pos].prioridade);
+        const char *nomePrioridade = "Nao informado";
+        if (pacientes[pos].prioridade == EMERGENCIA)
+        {
+            nomePrioridade = "Emergencia";
+        }
+        else if (pacientes[pos].prioridade == URGENTE)
+        {
+            nomePrioridade = "Urgente";
+        }
+        else if (pacientes[pos].prioridade == POUCO_URGENTE)
+        {
+            nomePrioridade = "Pouco urgente";
+        }
+        printf("Prioridade: %s\n", nomePrioridade);
         printf("Ordem de chegada: %d\n",
                pacientes[pos].ordem_chegada);
     }

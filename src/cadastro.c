@@ -18,6 +18,7 @@ static int lerTextoCadastro(const char *mensagem, char texto[], int tamanho)
 {
     while (1) {
         printf("%s", mensagem);
+
         if (fgets(texto, tamanho, stdin) == NULL) return 0;
         if (strchr(texto, '\n') == NULL && !feof(stdin)) {
             limparBuffer();
@@ -25,6 +26,10 @@ static int lerTextoCadastro(const char *mensagem, char texto[], int tamanho)
             continue;
         }
         texto[strcspn(texto, "\r\n")] = 0;
+        if (strcmp(texto, "0") == 0) {
+            printf("Cadastro cancelado.\n");
+            return 0;
+        }
         int inicio = 0;
         while (texto[inicio] == ' ' || texto[inicio] == '\t') inicio++;
         if (inicio > 0) memmove(texto, texto + inicio, strlen(texto + inicio) + 1);
@@ -61,6 +66,9 @@ static int lerRespostaCadastro(char resposta[], int tamanho)
 }
 
 void cadastrarPaciente(void){
+   printf("\n=== CADASTRO DE PACIENTE ===\n");
+   printf("Digite 0 para cancelar nos campos de texto ou nas escolhas do menu.\n");
+   printf("No campo idade, 0 e uma idade valida.\n\n");
    char nome[200], CPF[15], resposta[400], sintomas[400];
    int idade, unidade_idade, setor;
    int classificacao = 0;
@@ -71,7 +79,7 @@ void cadastrarPaciente(void){
 
    int nomeValido;
    do {
-       if (!lerTextoCadastro("Digite o nome do paciente:\n", nome, sizeof nome)) return;
+       if (!lerTextoCadastro("Digite o nome do paciente: ", nome, sizeof nome)) return;
        nomeValido = 1;
        int temLetra = 0;
        for (int i = 0; nome[i] != 0; i++) {
@@ -89,7 +97,7 @@ void cadastrarPaciente(void){
    } while (!nomeValido);
 
    while (1) {
-       if (!lerTextoCadastro("Digite o CPF (11 digitos, sem pontos ou traco):\n", CPF, sizeof CPF)) return;
+       if (!lerTextoCadastro("Digite o CPF (11 digitos, sem pontos ou traco): ", CPF, sizeof CPF)) return;
        if (!cpfValido(CPF)) {
            printf("CPF invalido. Confira os 11 digitos e tente novamente.\n");
        }
@@ -100,7 +108,8 @@ void cadastrarPaciente(void){
    }
 
    printf("[1] Anos\n[2] Meses\n");
-   unidade_idade = lerInteiroValido("Unidade da idade: ", 1, 2);
+   unidade_idade = lerInteiroValido("Unidade da idade: ", 0, 2);
+   if (unidade_idade == 0) return;
    if (unidade_idade == ANOS) {
        idade = lerInteiroValido("Idade em anos (0 a 150): ", 0, 150);
    }
@@ -111,7 +120,7 @@ void cadastrarPaciente(void){
        classificacao = prioridade1;
        printf("Paciente é pulseira vermelha\n");
    }
-   if (!lerTextoCadastro("Descreva os sintomas:\n", sintomas, sizeof sintomas)) return;
+   if (!lerTextoCadastro("Descreva os sintomas: ", sintomas, sizeof sintomas)) return;
 
    printf("Digite Sim ou Não para a classificação da urgência dos sintomas do paciente");
    //bloco vermelho//
@@ -193,12 +202,25 @@ void cadastrarPaciente(void){
        printf("Paciente encaminhado para o setor Pediatrico.\n");
    }
    else {
-       printf("[1]Clinica geral\n[2]Pediatria\n[3]Ortopedia\n[4]Emergencia\n");
-       setor = lerInteiroValido("Setor: ", 1, 4);
+       printf("[1]Clinica geral\n[2]Ortopedia\n[3]Emergencia\n");
+       int opcaoSetor = lerInteiroValido("Setor: ", 0, 3);
+       if (opcaoSetor == 0) return;
+
+    if (opcaoSetor == 1) {
+        setor = CLINICA_GERAL;
+    }
+    else if (opcaoSetor == 2) {
+        setor = ORTOPEDIA;
+    }
+    else {
+        setor = SETOR_EMERGENCIA;
+    }
+
    }
 
    if (classificacao == 0) {
-       classificacao = lerInteiroValido("Classificacao (1 a 3): ", 1, 3);
+       classificacao = lerInteiroValido("Classificacao (1-Vermelha/Emergencia; 2-Amarela/Urgente; 3-Verde/Pouco urgente): ", 0, 3);
+       if (classificacao == 0) return;
    }
    if(totalPacientes==capacidadePacientes){
     int novaCapacidade;

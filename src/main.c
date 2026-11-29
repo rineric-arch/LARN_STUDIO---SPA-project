@@ -5,6 +5,7 @@
 #include "atendimentos.h"
 #include "estruturas.h"
 #include "relatorio.h"
+#include "arquivos.h"
 struct paciente *pacientes = NULL;
 int totalPacientes = 0;
 int capacidadePacientes = 0;
@@ -16,7 +17,7 @@ int main(void)
 {
 
     int opcaomenu;
-
+    carregarDados();
         do
         {
             limparTela();
@@ -75,6 +76,8 @@ int main(void)
             }
         }
         while (opcaomenu != 0);
+
+        salvarDados();
 
 
         free(pacientes);
