@@ -28,7 +28,7 @@ static int localizarPacienteCPF(
 static int lerCPFBusca(char cpf[15])
 {
     char entrada[64];
-    printf("Digite o CPF do paciente: ");
+    printf("Digite o CPF do paciente ou 0 para voltar: ");
 
     if (fgets(entrada, sizeof(entrada), stdin) == NULL)
         return 0;
@@ -42,6 +42,11 @@ static int lerCPFBusca(char cpf[15])
     }
 
     entrada[strcspn(entrada, "\r\n")] = '\0';
+    if (strcmp(entrada, "0") == 0)
+    {
+        printf("Operacao cancelada.\n");
+        return 0;
+    }
     if (entrada[0] == '\0')
     {
         printf("Erro: Este campo nao pode ficar em branco!\n");
@@ -73,6 +78,7 @@ static int lerTextoObrigatorio(
     int temConteudo = 0;
 
     printf("%s", mensagem);
+    printf("(0 para cancelar): ");
     if (fgets(entrada, sizeof(entrada), stdin) == NULL)
         return 0;
 
@@ -85,6 +91,12 @@ static int lerTextoObrigatorio(
     }
 
     entrada[strcspn(entrada, "\r\n")] = '\0';
+
+    if (strcmp(entrada, "0") == 0)
+    {
+        printf("Alteracao cancelada.\n");
+        return 0;
+    }
 
     for (size_t i = 0; entrada[i] != '\0'; i++)
     {
@@ -193,7 +205,8 @@ int alterarCadastro(struct paciente pacientes[], int totalPacientes)
 
     case 2:
     {
-        int unidade = lerInteiroValido("Unidade (1-Anos; 2-Meses): ", 1, 2);
+        int unidade = lerInteiroValido("Unidade (1-Anos; 2-Meses; 0-Cancelar): ", 0, 2);
+        if (unidade == 0) return 0;
         int idade;
         if (unidade == ANOS)
             idade = lerInteiroValido("Nova idade em anos (0 a 150): ", 0, 150);
@@ -215,6 +228,21 @@ int alterarCadastro(struct paciente pacientes[], int totalPacientes)
             }
             atualizado.setor = PEDIATRIA;
             printf("Paciente encaminhado para o setor Pediatrico.\n");
+        }
+        else if (pacientes[indice].setor == PEDIATRIA)
+        {
+            if (pacientes[indice].status != AGUARDANDO)
+            {
+                printf("A mudanca para adulto exige outro setor. So e permitida enquanto aguarda.\n");
+                return 0;
+            }
+            printf("Escolha o setor para o paciente adulto:\n");
+            printf("1. Clinica geral\n2. Ortopedia\n3. Emergencia\n0. Cancelar\n");
+            int opcaoSetor = lerInteiroValido("Novo setor: ", 0, 3);
+            if (opcaoSetor == 0) return 0;
+            if (opcaoSetor == 1) atualizado.setor = CLINICA_GERAL;
+            else if (opcaoSetor == 2) atualizado.setor = ORTOPEDIA;
+            else atualizado.setor = SETOR_EMERGENCIA;
         }
         atualizado.unidade_idade = unidade;
         atualizado.idade = idade;
@@ -243,7 +271,22 @@ int alterarCadastro(struct paciente pacientes[], int totalPacientes)
             printf("Menores de 18 anos devem permanecer na Pediatria.\n");
             return 0;
         }
-        atualizado.setor = lerInteiroValido("Novo setor (1 a 4): ", 1, 4);
+     {
+        printf("[1]Clinica geral\n[2]Ortopedia\n[3]Emergencia\n[0]Cancelar\n");
+        int opcaoSetor = lerInteiroValido("Novo setor: ", 0, 3);
+        if (opcaoSetor == 0) return 0;
+
+         if (opcaoSetor == 1) {
+                atualizado.setor = CLINICA_GERAL;
+             }
+         else if (opcaoSetor == 2) {
+                 atualizado.setor = ORTOPEDIA;
+             }
+         else {
+                 atualizado.setor = SETOR_EMERGENCIA;
+             }
+    }
+
         if (atualizado.setor == pacientes[indice].setor)
         {
             printf("O setor ja possui esse valor.\n");
@@ -259,7 +302,8 @@ int alterarCadastro(struct paciente pacientes[], int totalPacientes)
             return 0;
         }
         int novaClassificacao = lerInteiroValido(
-            "Nova classificacao (1 a 3): ", 1, 3);
+            "Nova classificacao (1-Vermelha/Emergencia; 2-Amarela/Urgente; 3-Verde/Pouco urgente; 0-Cancelar): ", 0, 3);
+        if (novaClassificacao == 0) return 0;
         atualizado.classificacao = novaClassificacao;
         atualizado.prioridade = novaClassificacao;
         if (atualizado.classificacao == pacientes[indice].classificacao &&

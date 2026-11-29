@@ -78,7 +78,6 @@ else if (filtroSelecionado == 2)
         "1. Aguardando\n"
         "2. Em atendimento\n"
         "3. Atendidos\n"
-        "Escolha: "
     );
 
     if ((novoStatus = lerInteiroValido("Escolha: ", 0, 3)) >= 0)
@@ -116,8 +115,9 @@ else if (filtroSelecionado == 2)
             else if (novoFiltro == 1)
             {
                 int classificacao;
-                printf("\n1.Emergencia\n2.Urgente\n3.Pouco urgente\n");
-                classificacao = lerInteiroValido("Escolha: ", 1, 3);
+                printf("\n1.Emergencia\n2.Urgente\n3.Pouco urgente\n0.Voltar\n");
+                classificacao = lerInteiroValido("Escolha: ", 0, 3);
+                if (classificacao == 0) break;
                 filtroSelecionado = novoFiltro;
                 valorFiltroselecionado = classificacao;
             }
@@ -131,8 +131,9 @@ else if (filtroSelecionado == 2)
                 "2.pediatria\n"
                 "3.ortepedia\n"
                 "4.emergencia\n"
+                "0.Voltar\n"
                 );
-                    if ((setor = lerInteiroValido("Escolha: ", 1, 4)) >= 1)
+                    if ((setor = lerInteiroValido("Escolha: ", 0, 4)) >= 1)
                     {
                         if (setor < 1 || setor > 4)
                         {
@@ -268,6 +269,65 @@ else
     {
         int indice = indiceSelecionados[k];
 
+        const char *nomeSetor = "Nao informado";
+        if (pacientes[indice].setor == CLINICA_GERAL)
+        {
+            nomeSetor = "Clinica geral";
+        }
+        else if (pacientes[indice].setor == PEDIATRIA)
+        {
+            nomeSetor = "Pediatria";
+        }
+        else if (pacientes[indice].setor == ORTOPEDIA)
+        {
+            nomeSetor = "Ortopedia";
+        }
+        else if (pacientes[indice].setor == SETOR_EMERGENCIA)
+        {
+            nomeSetor = "Emergencia";
+        }
+
+        const char *nomeStatus = "Nao informado";
+        if (pacientes[indice].status == AGUARDANDO)
+        {
+            nomeStatus = "Aguardando atendimento";
+        }
+        else if (pacientes[indice].status == EM_ATENDIMENTO)
+        {
+            nomeStatus = "Em atendimento";
+        }
+        else if (pacientes[indice].status == ATENDIDO)
+        {
+            nomeStatus = "Atendido";
+        }
+
+        const char *nomeClassificacao = "Nao informada";
+        if (pacientes[indice].classificacao == EMERGENCIA)
+        {
+            nomeClassificacao = "Vermelha (Emergencia)";
+        }
+        else if (pacientes[indice].classificacao == URGENTE)
+        {
+            nomeClassificacao = "Amarela (Urgente)";
+        }
+        else if (pacientes[indice].classificacao == POUCO_URGENTE)
+        {
+            nomeClassificacao = "Verde (Pouco urgente)";
+        }
+
+        const char *nomePrioridade = "Nao informada";
+        if (pacientes[indice].prioridade == EMERGENCIA)
+        {
+            nomePrioridade = "Emergencia";
+        }
+        else if (pacientes[indice].prioridade == URGENTE)
+        {
+            nomePrioridade = "Urgente";
+        }
+        else if (pacientes[indice].prioridade == POUCO_URGENTE)
+        {
+            nomePrioridade = "Pouco urgente";
+        }
         const char *unidade = "anos";
         if (pacientes[indice].unidade_idade == MESES)
         {
@@ -279,21 +339,21 @@ else
             "Codigo/CPF: %s\n"
             "Idade: %d (%s)\n"
             "Sintomas: %s\n"
-            "Setor: %d\n"
-            "Classificacao: %d\n"
-            "Prioridade: %d\n"
+            "Setor: %s\n"
+            "Classificacao: %s\n"
+            "Prioridade: %s\n"
             "Ordem de chegada: %d\n"
-            "Status: %d\n",
+            "Status: %s\n",
             pacientes[indice].nome,
             pacientes[indice].codigo_paciente,
             pacientes[indice].idade,
             unidade,
             pacientes[indice].sintomas,
-            pacientes[indice].setor,
-            pacientes[indice].classificacao,
-            pacientes[indice].prioridade,
+            nomeSetor,
+            nomeClassificacao,
+            nomePrioridade,
             pacientes[indice].ordem_chegada,
-            pacientes[indice].status
+            nomeStatus
         );
     }
 }
