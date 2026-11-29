@@ -341,7 +341,86 @@ for (int j = 0; j < totalPacientes; j++)
 }
     
 }
-void historicodeAtendimento(void)
-{
-    printf("Historico ainda nao implementado.\n");
+void historicodeAtendimento(void){
+    char cpf[15];
+    int contador = 0;
+    char entrada[64];
+    printf("Digite o CPF do paciente ou 0 para voltar: ");
+    if (fgets(entrada, sizeof entrada, stdin) == NULL) return;
+    if (strchr(entrada, '\n') == NULL && !feof(stdin))
+    {
+        limparBuffer();
+        printf("CPF muito longo.\n");
+        return;
+    }
+    entrada[strcspn(entrada, "\r\n")] = 0;
+    if (strcmp(entrada, "0") == 0) return;
+    if (strlen(entrada) != 11)
+    {
+        printf("CPF deve possuir 11 numeros.\n");
+        return;
+    }
+    for (int i = 0; i < 11; i++)
+    {
+        if (entrada[i] < '0' || entrada[i] > '9')
+        {
+            printf("CPF deve conter somente numeros.\n");
+            return;
+        }
+    }
+    strcpy(cpf, entrada);
+    for(int i = 0; i < totalAtendimentos; i++){
+        if(strcmp(atendimentos[i].codigo_paciente, cpf) == 0){
+            if(atendimentos[i].status == FINALIZADO){
+
+                printf("\n----- HISTORICO DE ATENDIMENTO -----\n");
+                printf("Código: %d\n", atendimentos[i].codigo);
+                printf("CPF: %s\n", atendimentos[i].codigo_paciente);
+                printf("Data: %s\n", atendimentos[i].data);
+
+                if(atendimentos[i].unidade_idade == MESES){
+                    printf("Idade: %d meses\n", atendimentos[i].idade);
+                }else{
+                    printf("Idade: %d anos\n", atendimentos[i].idade);
+                }
+
+                printf("Sintomas: %s\n", atendimentos[i].sintomas);
+                const char *nomeSetor = "Nao informado";
+                if (atendimentos[i].setor == CLINICA_GERAL) nomeSetor = "Clinica geral";
+                else if (atendimentos[i].setor == PEDIATRIA) nomeSetor = "Pediatria";
+                else if (atendimentos[i].setor == ORTOPEDIA) nomeSetor = "Ortopedia";
+                else if (atendimentos[i].setor == SETOR_EMERGENCIA) nomeSetor = "Emergencia";
+                const char *nomeClassificacao = "Nao informado";
+                if (atendimentos[i].classificacao == EMERGENCIA) nomeClassificacao = "Vermelha (Emergencia)";
+                else if (atendimentos[i].classificacao == URGENTE) nomeClassificacao = "Amarela (Urgente)";
+                else if (atendimentos[i].classificacao == POUCO_URGENTE) nomeClassificacao = "Verde (Pouco urgente)";
+                const char *nomePrioridade = "Nao informado";
+                if (atendimentos[i].prioridade == EMERGENCIA) nomePrioridade = "Emergencia";
+                else if (atendimentos[i].prioridade == URGENTE) nomePrioridade = "Urgente";
+                else if (atendimentos[i].prioridade == POUCO_URGENTE) nomePrioridade = "Pouco urgente";
+                const char *nomeTurno = "Nao informado";
+                if (atendimentos[i].turno == MANHA) nomeTurno = "Manha";
+                else if (atendimentos[i].turno == TARDE) nomeTurno = "Tarde";
+                else if (atendimentos[i].turno == NOITE) nomeTurno = "Noite";
+                else if (atendimentos[i].turno == MADRUGADA) nomeTurno = "Madrugada";
+                printf("Setor: %s\n", nomeSetor);
+                printf("Classificação: %s\n", nomeClassificacao);
+                printf("Prioridade: %s\n", nomePrioridade);
+                printf("Turno: %s\n", nomeTurno);
+                int minutosTotais = atendimentos[i].duracao / 60;
+                int horas = minutosTotais / 60;
+                int minutos = minutosTotais - horas * 60;
+                int segundos = atendimentos[i].duracao - minutosTotais * 60;
+                printf("Duracao: %02d:%02d:%02d\n", horas, minutos, segundos);
+                printf("Status: Finalizado\n");
+                contador++;
+            }
+        }
+    }
+
+    if(contador == 0){
+        printf("Nenhum atendimento anterior encontrado!\n");
+    }else{
+        printf("\nTotal de consultas anteriores: %d\n", contador);
+    }
 }

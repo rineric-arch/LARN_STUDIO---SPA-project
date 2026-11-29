@@ -419,9 +419,10 @@ void gerenciarCadastro(void)
         printf(
         "1.Editar cadastro\n"
         "2.Excluir cadastro\n"
+        "3.Registrar retorno de paciente\n"
         "0.Retornar ao menu\n"
               );
-        opcaogerenciar = lerInteiroValido("Escolha: ", 0, 2);
+        opcaogerenciar = lerInteiroValido("Escolha: ", 0, 3);
         switch (opcaogerenciar)
         {
         case 1:
@@ -430,6 +431,10 @@ void gerenciarCadastro(void)
             break;
         case 2:
             excluirCadastro(&pacientes, &totalPacientes, &capacidadePacientes);
+            pausarTela();
+            break;
+        case 3:
+            registrarRetorno();
             pausarTela();
             break;
         case 0:
@@ -441,4 +446,119 @@ void gerenciarCadastro(void)
         }
 
     } while (opcaogerenciar !=0);
+}
+
+
+void registrarRetorno(void)
+{
+    char cpf[64];
+    if (totalPacientes == 0)
+    {
+        printf("Nenhum paciente cadastrado.\n");
+        return;
+    }
+    printf("Digite o CPF do paciente que voltou ou 0 para cancelar: ");
+    if (fgets(cpf, sizeof cpf, stdin) == NULL) return;
+    if (strchr(cpf, '\n') == NULL && !feof(stdin))
+    {
+        limparBuffer();
+        printf("CPF muito longo.\n");
+        return;
+    }
+    cpf[strcspn(cpf, "\r\n")] = 0;
+    if (strcmp(cpf, "0") == 0) return;
+    if (strlen(cpf) != 11)
+    {
+        printf("CPF deve possuir 11 numeros.\n");
+        return;
+    }
+    for (int i = 0; i < 11; i++)
+    {
+        if (cpf[i] < '0' || cpf[i] > '9')
+        {
+            printf("CPF deve conter somente numeros.\n");
+            return;
+        }
+    }
+    int pos = -1;
+    for (int i = 0; i < totalPacientes; i++)
+    {
+        if (strcmp(pacientes[i].codigo_paciente, cpf) == 0)
+        {
+            pos = i;
+            break;
+        }
+    }
+    if (pos == -1)
+    {
+        printf("Paciente nao encontrado.\n");
+        return;
+    }
+    if (pacientes[pos].status != ATENDIDO)
+    {
+        printf("O paciente ainda esta aguardando ou em atendimento. Retorno nao permitido.\n");
+        return;
+    }
+    for (int i = 0; i < totalAtendimentos; i++)
+    {
+        if (atendimentos[i].status == EM_ANDAMENTO &&
+            strcmp(atendimentos[i].codigo_paciente, cpf) == 0)
+        {
+            printf("Existe um atendimento em andamento para este paciente.\n");
+            return;
+        }
+    }
+    struct paciente atualizado = pacientes[pos];
+    printf("Paciente: %s\n", pacientes[pos].nome);
+    printf("Digite os novos sintomas ou 0 para cancelar: ");
+    if (fgets(atualizado.sintomas, sizeof atualizado.sintomas, stdin) == NULL) return;
+    if (strchr(atualizado.sintomas, '\n') == NULL && !feof(stdin))
+    {
+        limparBuffer();
+        printf("Sintomas muito longos.\n");
+        return;
+    }
+    atualizado.sintomas[strcspn(atualizado.sintomas, "\r\n")] = 0;
+    if (strcmp(atualizado.sintomas, "0") == 0) return;
+    int temConteudo = 0;
+    for (int i = 0; atualizado.sintomas[i] != 0; i++)
+    {
+        if (atualizado.sintomas[i] != ' ' && atualizado.sintomas[i] != '\t') temConteudo = 1;
+    }
+    if (!temConteudo)
+    {
+        printf("Sintomas nao podem ficar vazios.\n");
+        return;
+    }
+    int classificacao = lerInteiroValido("Classificacao (1-Vermelha/Emergencia; 2-Amarela/Urgente; 3-Verde/Pouco urgente; 0-Cancelar): ", 0, 3);
+    if (classificacao == 0) return;
+    atualizado.classificacao = atualizado.prioridade = classificacao;
+    if (atualizado.unidade_idade == MESES || atualizado.idade < 18)
+    {
+        atualizado.setor = PEDIATRIA;
+        printf("Paciente encaminhado para Pediatria.\n");
+    }
+    else
+    {
+        printf("1. Clinica geral\n2. Ortopedia\n3. Emergencia\n0. Cancelar\n");
+        int setor = lerInteiroValido("Setor: ", 0, 3);
+        if (setor == 0) return;
+        if (setor == 1) atualizado.setor = CLINICA_GERAL;
+        else if (setor == 2) atualizado.setor = ORTOPEDIA;
+        else atualizado.setor = SETOR_EMERGENCIA;
+    }
+    if (lerInteiroValido("Confirmar retorno? 1-Sim 0-Nao: ", 0, 1) == 0)
+    {
+        printf("Retorno cancelado.\n");
+        return;
+    }
+    int ordem = 1;
+    for (int i = 0; i < totalPacientes; i++)
+    {
+        if (pacientes[i].ordem_chegada >= ordem) ordem = pacientes[i].ordem_chegada + 1;
+    }
+    atualizado.ordem_chegada = ordem;
+    atualizado.status = AGUARDANDO;
+    pacientes[pos] = atualizado;
+    printf("Retorno registrado. Paciente adicionado novamente a fila de espera.\n");
 }
