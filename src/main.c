@@ -32,7 +32,7 @@ int main(void)
         "7.Gerar relatorio\n"
         "0.sair \n"
                  );
-    opcaomenu = lerInteiroValido("Escolha: ", 0, 7);
+    opcaomenu = lerInteiroValido("Escolha uma opcao: ", 0, 7);
 
             switch (opcaomenu)
             {
@@ -76,7 +76,7 @@ int main(void)
             }
         }
         while (opcaomenu != 0);
-
+        
         salvarDados();
 
 

@@ -4,31 +4,16 @@
 #include "estruturas.h"
 #include "pacientes.h"
 #include "interface.h"
+#include "codigos.h"
 
 // Funcao numerica feita pela equipe (deve consumir a linha de entrada).
 int lerInteiroValido(const char *mensagem, int min, int max);
-
-// Localiza o paciente pelo CPF; devolve -1 se nao encontrar.
-static int localizarPacienteCPF(
-    const struct paciente pacientes[],
-    int totalPacientes,
-    const char cpf[])
-{
-    for (int i = 0; i < totalPacientes; i++)
-    {
-        if (strcmp(pacientes[i].codigo_paciente, cpf) == 0)
-        {
-            return i;
-        }
-    }
-    return -1;
-}
 
 // Le o CPF sem ultrapassar os 15 bytes do campo.
 static int lerCPFBusca(char cpf[15])
 {
     char entrada[64];
-    printf("Digite o CPF do paciente ou 0 para voltar: ");
+    printf("Digite o CPF ou a ficha do paciente (0 para voltar): ");
 
     if (fgets(entrada, sizeof(entrada), stdin) == NULL)
         return 0;
@@ -52,20 +37,17 @@ static int lerCPFBusca(char cpf[15])
         printf("Erro: Este campo nao pode ficar em branco!\n");
         return 0;
     }
-    if (strlen(entrada) != 11)
+    normalizarCodigoFicha(entrada);
+    int cpfValido = strlen(entrada) == 11;
+    for (int i = 0; entrada[i] != 0; i++)
     {
-        printf("CPF deve possuir 11 digitos.\n");
+        if (entrada[i] < '0' || entrada[i] > '9') cpfValido = 0;
+    }
+    if (!cpfValido && !numeroCodigoFicha(entrada))
+    {
+        printf("Informe CPF com 11 numeros ou ficha N001, P001 ou R001.\n");
         return 0;
     }
-    for (int i = 0; i < 11; i++)
-    {
-        if (entrada[i] < '0' || entrada[i] > '9')
-        {
-            printf("CPF deve conter somente numeros.\n");
-            return 0;
-        }
-    }
-
     strcpy(cpf, entrada);
     return 1;
 }
@@ -147,7 +129,7 @@ int alterarCadastro(struct paciente pacientes[], int totalPacientes)
     if (!lerCPFBusca(cpf))
         return 0;
 
-    int indice = localizarPacienteCPF(pacientes, totalPacientes, cpf);
+    int indice = localizarPacienteIdentificador(cpf, pacientes, totalPacientes);
     if (indice == -1)
     {
         printf("Paciente nao encontrado.\n");
@@ -286,7 +268,7 @@ int alterarCadastro(struct paciente pacientes[], int totalPacientes)
                  atualizado.setor = SETOR_EMERGENCIA;
              }
     }
-
+    
         if (atualizado.setor == pacientes[indice].setor)
         {
             printf("O setor ja possui esse valor.\n");
@@ -355,7 +337,7 @@ int excluirCadastro(
     if (!lerCPFBusca(cpf))
         return 0;
 
-    int indice = localizarPacienteCPF(*pacientes, *totalPacientes, cpf);
+    int indice = localizarPacienteIdentificador(cpf, *pacientes, *totalPacientes);
     if (indice == -1)
     {
         printf("Paciente nao encontrado.\n");

@@ -4,6 +4,7 @@
 #include "pacientes.h"
 #include "atendimentos.h"
 #include "interface.h"
+#include "codigos.h"
 void listarPaciente(const struct paciente pacientes[], int quantidade)
 {
     int opcaolistar;
@@ -37,7 +38,7 @@ void listarPaciente(const struct paciente pacientes[], int quantidade)
     const char *nomesOrdenacao[] = {
         "Ordenacao atual",
         "Por nome",
-        "Por codigo",
+        "Por ficha",
         "Por Prioridade"
     };
 
@@ -166,7 +167,7 @@ else if (filtroSelecionado == 2)
         printf(
             "\n0.Ordenacao atual\n"
             "1.Por nome\n"
-            "2.Por codigo\n"
+            "2.Por ficha\n"
             "3.Por prioridade\n"
         );
         if ((novaOrdenacao = lerInteiroValido("Escolha: ", 0, 3)) >= 0)
@@ -232,7 +233,7 @@ printf("Pacientes cadastrados: %d\n", quantidade);
             {
                 for (int k = 0; k < j - 1 - passagem; k++)
                 {
-                    if (strcmp(pacientes[indiceSelecionados[k]].codigo_paciente, pacientes[indiceSelecionados[k + 1]].codigo_paciente) > 0)
+                    if (numeroCodigoFicha(pacientes[indiceSelecionados[k]].ficha) > numeroCodigoFicha(pacientes[indiceSelecionados[k + 1]].ficha))
                     {
                         int auxiliar = indiceSelecionados[k];
                         indiceSelecionados[k] = indiceSelecionados[k + 1];
@@ -336,7 +337,8 @@ else
         printf(
             "\n----------------------------\n"
             "Nome: %s\n"
-            "Codigo/CPF: %s\n"
+            "Ficha: %s\n"
+            "CPF: %s\n"
             "Idade: %d (%s)\n"
             "Sintomas: %s\n"
             "Setor: %s\n"
@@ -345,6 +347,7 @@ else
             "Ordem de chegada: %d\n"
             "Status: %s\n",
             pacientes[indice].nome,
+            pacientes[indice].ficha,
             pacientes[indice].codigo_paciente,
             pacientes[indice].idade,
             unidade,
@@ -421,7 +424,7 @@ void registrarRetorno(void)
         printf("Nenhum paciente cadastrado.\n");
         return;
     }
-    printf("Digite o CPF do paciente que voltou ou 0 para cancelar: ");
+    printf("Digite o CPF ou a ficha anterior do paciente que voltou (0 para cancelar): ");
     if (fgets(cpf, sizeof cpf, stdin) == NULL) return;
     if (strchr(cpf, '\n') == NULL && !feof(stdin))
     {
@@ -431,28 +434,8 @@ void registrarRetorno(void)
     }
     cpf[strcspn(cpf, "\r\n")] = 0;
     if (strcmp(cpf, "0") == 0) return;
-    if (strlen(cpf) != 11)
-    {
-        printf("CPF deve possuir 11 numeros.\n");
-        return;
-    }
-    for (int i = 0; i < 11; i++)
-    {
-        if (cpf[i] < '0' || cpf[i] > '9')
-        {
-            printf("CPF deve conter somente numeros.\n");
-            return;
-        }
-    }
-    int pos = -1;
-    for (int i = 0; i < totalPacientes; i++)
-    {
-        if (strcmp(pacientes[i].codigo_paciente, cpf) == 0)
-        {
-            pos = i;
-            break;
-        }
-    }
+    normalizarCodigoFicha(cpf);
+    int pos = localizarPacienteIdentificador(cpf, pacientes, totalPacientes);
     if (pos == -1)
     {
         printf("Paciente nao encontrado.\n");
@@ -466,7 +449,7 @@ void registrarRetorno(void)
     for (int i = 0; i < totalAtendimentos; i++)
     {
         if (atendimentos[i].status == EM_ANDAMENTO &&
-            strcmp(atendimentos[i].codigo_paciente, cpf) == 0)
+            strcmp(atendimentos[i].codigo_paciente, pacientes[pos].codigo_paciente) == 0)
         {
             printf("Existe um atendimento em andamento para este paciente.\n");
             return;
@@ -521,8 +504,9 @@ void registrarRetorno(void)
     {
         if (pacientes[i].ordem_chegada >= ordem) ordem = pacientes[i].ordem_chegada + 1;
     }
+    if (!gerarCodigoFicha(atualizado.ficha, atualizado.prioridade, 1)) return;
     atualizado.ordem_chegada = ordem;
     atualizado.status = AGUARDANDO;
     pacientes[pos] = atualizado;
-    printf("Retorno registrado. Paciente adicionado novamente a fila de espera.\n");
+    printf("Retorno registrado. Nova ficha: %s. Paciente adicionado novamente a fila de espera.\n", atualizado.ficha);
 }

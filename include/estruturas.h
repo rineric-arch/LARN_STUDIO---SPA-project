@@ -17,6 +17,7 @@ struct paciente{
     int prioridade; //1,2,3 que faz referência a cor da pulseira.
     int ordem_chegada;
     int status;
+    char ficha[16];
 };
 struct atendimento{
     int codigo;//Faz referência a cada atendimento.
@@ -33,6 +34,7 @@ struct atendimento{
     int status; //Situação do atendimento.
     time_t inicio;
     time_t fim;
+    char ficha[16];
 };
 
 // Classificação de risco e prioridade

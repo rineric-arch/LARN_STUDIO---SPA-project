@@ -6,6 +6,7 @@
 #include "pacientes.h"
 #include "atendimentos.h"
 #include "interface.h"
+#include "codigos.h"
 
 void gerenciarAtendimento(void)
 {
@@ -112,7 +113,8 @@ void iniciarAtendimento(void){
     capacidadeAtendimentos=novaCapacidade;
   }
   pacientes[indice_primeiro].status=EM_ATENDIMENTO;
-    atendimentos[totalAtendimentos].codigo=totalAtendimentos+1;
+    atendimentos[totalAtendimentos].codigo=numeroCodigoFicha(pacientes[indice_primeiro].ficha);
+    strcpy(atendimentos[totalAtendimentos].ficha, pacientes[indice_primeiro].ficha);
     strcpy(atendimentos[totalAtendimentos].codigo_paciente,pacientes[indice_primeiro].codigo_paciente);
     atendimentos[totalAtendimentos].idade=pacientes[indice_primeiro].idade;
     atendimentos[totalAtendimentos].unidade_idade=pacientes[indice_primeiro].unidade_idade;
@@ -136,14 +138,14 @@ void iniciarAtendimento(void){
     atendimentos[totalAtendimentos].duracao=0;
     atendimentos[totalAtendimentos].status=EM_ANDAMENTO;//1=em atendimento
 
-    printf("Ficha criada! codigo do atendimento: %d\n", atendimentos[totalAtendimentos].codigo);
+    printf("Atendimento iniciado! Ficha: %s\n", atendimentos[totalAtendimentos].ficha);
     printf("Data: %s\n", atendimentos[totalAtendimentos].data);
 
     totalAtendimentos++;
 }
 void finalizarAtendimento(void)
 {
-    char codigodg[15];
+    char codigodg[64];
     int temAtendimento = 0, cpfEncontrado = 0;
     for (int i = 0; i < totalAtendimentos; i++)
     {   
@@ -220,7 +222,8 @@ void finalizarAtendimento(void)
                printf(
             "\n----------------------------\n"
             "Nome: %s\n"
-            "Codigo/CPF: %s\n"
+            "Ficha: %s\n"
+            "CPF: %s\n"
             "Idade: %d (%s)\n"
             "Sintomas: %s\n"
             "Setor: %s\n"
@@ -229,6 +232,7 @@ void finalizarAtendimento(void)
             "Ordem de chegada: %d\n"
             "Status: %s\n",
             pacientes[j].nome,
+            atendimentos[i].ficha,
             pacientes[j].codigo_paciente,
             pacientes[j].idade,
             unidade,
@@ -253,7 +257,7 @@ void finalizarAtendimento(void)
                 return;
                }
 
-    printf("Digite o CPF para finalizar o atendimento ou 0 para voltar: ");
+    printf("Digite a ficha ou CPF para finalizar (0 para voltar): ");
    
     char entradaCPF[64];
     if (fgets(entradaCPF, sizeof entradaCPF, stdin) == NULL)
@@ -273,24 +277,22 @@ void finalizarAtendimento(void)
         printf("Finalizacao cancelada.\n");
         return;
     }
-    if (strlen(entradaCPF) != 11)
+    normalizarCodigoFicha(entradaCPF);
+    int cpfValido = strlen(entradaCPF) == 11;
+    for (int i = 0; entradaCPF[i] != 0; i++)
     {
-        printf("Digite um CPF com 11 numeros ou 0 para voltar.\n");
-        return;
+        if (entradaCPF[i] < '0' || entradaCPF[i] > '9') cpfValido = 0;
     }
-    for (int i = 0; i < 11; i++)
+    if (!cpfValido && !numeroCodigoFicha(entradaCPF))
     {
-        if (entradaCPF[i] < '0' || entradaCPF[i] > '9')
-        {
-            printf("CPF deve conter somente numeros.\n");
-            return;
-        }
+        printf("Informe CPF com 11 numeros ou uma ficha valida.\n");
+        return;
     }
     strcpy(codigodg, entradaCPF);
    for (int d = 0; d < totalAtendimentos ; d++)
    { 
     int horas = 0, minutosTotais = 0;
-    if (strcmp(codigodg, atendimentos[d].codigo_paciente) == 0 && atendimentos[d].status == EM_ANDAMENTO)
+    if ((strcmp(codigodg, atendimentos[d].codigo_paciente) == 0 || strcmp(codigodg, atendimentos[d].ficha) == 0) && atendimentos[d].status == EM_ANDAMENTO)
     {   cpfEncontrado = 1;
         atendimentos[d].fim = time(NULL);
         double segundosTotais = difftime(atendimentos[d].fim, atendimentos[d].inicio);
@@ -337,44 +339,14 @@ for (int j = 0; j < totalPacientes; j++)
    }
    if (cpfEncontrado == 0)
     {
-    printf("CPF nao corresponde a nenhum paciente em atendimento.\n");
+    printf("Ficha ou CPF nao corresponde a nenhum atendimento em andamento.\n");
 }
     
 }
-void historicodeAtendimento(void){
-    char cpf[15];
-    int contador = 0;
-    char entrada[64];
-    printf("Digite o CPF do paciente ou 0 para voltar: ");
-    if (fgets(entrada, sizeof entrada, stdin) == NULL) return;
-    if (strchr(entrada, '\n') == NULL && !feof(stdin))
-    {
-        limparBuffer();
-        printf("CPF muito longo.\n");
-        return;
-    }
-    entrada[strcspn(entrada, "\r\n")] = 0;
-    if (strcmp(entrada, "0") == 0) return;
-    if (strlen(entrada) != 11)
-    {
-        printf("CPF deve possuir 11 numeros.\n");
-        return;
-    }
-    for (int i = 0; i < 11; i++)
-    {
-        if (entrada[i] < '0' || entrada[i] > '9')
-        {
-            printf("CPF deve conter somente numeros.\n");
-            return;
-        }
-    }
-    strcpy(cpf, entrada);
-    for(int i = 0; i < totalAtendimentos; i++){
-        if(strcmp(atendimentos[i].codigo_paciente, cpf) == 0){
-            if(atendimentos[i].status == FINALIZADO){
-
+void mostrarAtendimento(int i)
+{
                 printf("\n----- HISTORICO DE ATENDIMENTO -----\n");
-                printf("Código: %d\n", atendimentos[i].codigo);
+                printf("Ficha: %s\n", atendimentos[i].ficha);
                 printf("CPF: %s\n", atendimentos[i].codigo_paciente);
                 printf("Data: %s\n", atendimentos[i].data);
 
@@ -412,7 +384,41 @@ void historicodeAtendimento(void){
                 int minutos = minutosTotais - horas * 60;
                 int segundos = atendimentos[i].duracao - minutosTotais * 60;
                 printf("Duracao: %02d:%02d:%02d\n", horas, minutos, segundos);
-                printf("Status: Finalizado\n");
+                if (atendimentos[i].status == FINALIZADO) printf("Status: Finalizado\n");
+                else printf("Status: Em andamento\n");
+}
+
+void historicodeAtendimento(void){
+    char cpf[64];
+    int contador = 0;
+    char entrada[64];
+    printf("Digite o CPF para todo o historico ou uma ficha especifica (0 para voltar): ");
+    if (fgets(entrada, sizeof entrada, stdin) == NULL) return;
+    if (strchr(entrada, '\n') == NULL && !feof(stdin))
+    {
+        limparBuffer();
+        printf("CPF muito longo.\n");
+        return;
+    }
+    entrada[strcspn(entrada, "\r\n")] = 0;
+    if (strcmp(entrada, "0") == 0) return;
+    normalizarCodigoFicha(entrada);
+    int cpfValido = strlen(entrada) == 11;
+    for (int i = 0; entrada[i] != 0; i++)
+    {
+        if (entrada[i] < '0' || entrada[i] > '9') cpfValido = 0;
+    }
+    if (!cpfValido && !numeroCodigoFicha(entrada))
+    {
+        printf("Informe CPF com 11 numeros ou uma ficha valida.\n");
+        return;
+    }
+    strcpy(cpf, entrada);
+    for(int i = 0; i < totalAtendimentos; i++){
+        if(strcmp(atendimentos[i].codigo_paciente, cpf) == 0 || strcmp(atendimentos[i].ficha, cpf) == 0){
+            if(atendimentos[i].status == FINALIZADO){
+
+                mostrarAtendimento(i);
                 contador++;
             }
         }

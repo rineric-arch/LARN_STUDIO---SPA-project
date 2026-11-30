@@ -4,6 +4,7 @@
 #include "estruturas.h"
 #include "pacientes.h"
 #include "interface.h"
+#include "codigos.h"
 
 int codigo_existente(char *codigo){
     for (int i=0;i<totalPacientes;i++){
@@ -236,6 +237,7 @@ void cadastrarPaciente(void){
     pacientes=temporario;
     capacidadePacientes=novaCapacidade;
    }
+   if (!gerarCodigoFicha(pacientes[totalPacientes].ficha, classificacao, 0)) return;
    strcpy(pacientes[totalPacientes].nome, nome);
    strcpy(pacientes[totalPacientes].codigo_paciente, CPF);
    pacientes[totalPacientes].idade=idade;
@@ -253,6 +255,6 @@ void cadastrarPaciente(void){
    pacientes[totalPacientes].ordem_chegada=ordem_chegada;
    pacientes[totalPacientes].status=AGUARDANDO;
    totalPacientes++;
-   printf("Paciente cadastrado com sucesso.\n");
+   printf("Paciente cadastrado com sucesso. Ficha: %s\n", pacientes[totalPacientes - 1].ficha);
    pausarTela();
 }

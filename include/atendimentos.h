@@ -10,4 +10,5 @@ void gerenciarAtendimento(void);
 void iniciarAtendimento(void);
 void finalizarAtendimento(void);
 void historicodeAtendimento(void);
+void mostrarAtendimento(int indice);
 #endif

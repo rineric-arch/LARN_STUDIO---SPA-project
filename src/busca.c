@@ -4,6 +4,8 @@
 #include "estruturas.h"
 #include "pacientes.h"
 #include "interface.h"
+#include "codigos.h"
+#include "atendimentos.h"
 
 // Le o texto digitado pelo usuario
 static int us04LerBusca(
@@ -164,7 +166,8 @@ static void us04MostrarPaciente(int indice)
         printf(
             "\n----------------------------\n"
             "Nome: %s\n"
-            "Codigo/CPF: %s\n"
+            "Ficha: %s\n"
+            "CPF: %s\n"
             "Idade: %d (%s)\n"
             "Sintomas: %s\n"
             "Setor: %s\n"
@@ -173,6 +176,7 @@ static void us04MostrarPaciente(int indice)
             "Ordem de chegada: %d\n"
             "Status: %s\n",
             pacientes[indice].nome,
+            pacientes[indice].ficha,
             pacientes[indice].codigo_paciente,
             pacientes[indice].idade,
             unidade,
@@ -197,7 +201,7 @@ void buscarPaciente(void)
         printf(
             "1.Buscar paciente pelo cpf\n"
             "2.Buscar paciente por parte do nome\n"
-            "3.Buscar paciente pelo codigo (CPF)\n"
+            "3.Buscar pela ficha do atendimento\n"
             "0.Retornar ao menu\n"
         );
 
@@ -208,7 +212,6 @@ void buscarPaciente(void)
         switch (opcaobuscar)
         {
         case 1:
-        case 3:
         {
             char cpf[15];
             int indice = -1;
@@ -255,6 +258,48 @@ void buscarPaciente(void)
             else
                 us04MostrarPaciente(indice);
 
+            pausarTela();
+            break;
+        }
+
+        case 3:
+        {
+            char ficha[16];
+            if (!us04LerBusca("Digite a ficha (N001, P001 ou R001) ou 0 para voltar: ", ficha, sizeof ficha))
+            {
+                pausarTela();
+                break;
+            }
+            normalizarCodigoFicha(ficha);
+            if (!numeroCodigoFicha(ficha))
+            {
+                printf("Ficha invalida. Use N, P ou R seguido da numeracao.\n");
+                pausarTela();
+                break;
+            }
+            int encontrado = 0;
+            for (int i = 0; i < totalPacientes; i++)
+            {
+                if (strcmp(pacientes[i].ficha, ficha) == 0)
+                {
+                    us04MostrarPaciente(i);
+                    encontrado = 1;
+                    break;
+                }
+            }
+            if (!encontrado)
+            {
+                for (int i = 0; i < totalAtendimentos; i++)
+                {
+                    if (strcmp(atendimentos[i].ficha, ficha) == 0)
+                    {
+                        mostrarAtendimento(i);
+                        encontrado = 1;
+                        break;
+                    }
+                }
+            }
+            if (!encontrado) printf("Ficha nao encontrada.\n");
             pausarTela();
             break;
         }

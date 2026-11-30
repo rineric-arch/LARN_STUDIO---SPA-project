@@ -5,6 +5,7 @@
 #include "atendimentos.h"
 #include "pacientes.h"
 #include "interface.h"
+#include "codigos.h"
 
 // Variaveis utilizadas pelo cadastro da equipe
 extern struct paciente *pacientes;
@@ -127,6 +128,7 @@ void filadeEspera(void)
         int pos = fila[i];
 
         printf("\nPosicao: %d\n", i + 1);
+        printf("Ficha: %s\n", pacientes[pos].ficha);
         printf("Nome: %s\n", pacientes[pos].nome);
         printf("CPF: %s\n",
                pacientes[pos].codigo_paciente);
