@@ -4,7 +4,7 @@ Projeto acadêmico de Programação e Algoritmos: sistema em C para gerenciar pa
 
 ## Situação do projeto
 
-Integração básica das funcionalidades da equipe. Cadastro, fila, início de atendimento, alteração/exclusão, listagem e relatórios usam os mesmos dados em memória, preservando a organização e as estruturas originais. Busca, finalização, histórico, retorno e persistência continuam pendentes. Consulte [INTEGRACAO.md](INTEGRACAO.md) para as correções necessárias e os testes realizados.
+Integração básica das funcionalidades da equipe. Cadastro, fila, início de atendimento, alteração/exclusão, listagem e relatórios usam os mesmos dados em memória, preservando a organização e as estruturas originais. Busca, finalização, histórico, retorno e persistência foram finalizadas. 
 
 ## Ambiente
 
@@ -106,7 +106,6 @@ Adicionar regras para arquivos operacionais e relatórios quando seus diretório
 - `main`: branch principal existente.
 - `Develop`: branch de integração existente.
 
-O fluxo de branches de tarefa, revisão e integração seguirá o acordo da equipe. Registrar aqui seus detalhes antes de concluir a TK03.
 
 ## Checklist individual
 
@@ -114,9 +113,6 @@ O fluxo de branches de tarefa, revisão e integração seguirá o acordo da equi
 - [ ] Clonar o projeto e acessar `Develop`.
 - [ ] Verificar Git e GCC e registrar a versão do compilador.
 - [ ] Compilar e executar a versão inicial quando estiver disponível.
-
-A conclusão da TK03 depende das confirmações dos quatro integrantes, da escolha final do padrão C, do registro do fluxo acordado e da validação dos comandos com o código inicial.
-
 
 ## Atalho de compilação
 
