@@ -107,12 +107,6 @@ Adicionar regras para arquivos operacionais e relatórios quando seus diretório
 - `Develop`: branch de integração existente.
 
 
-## Checklist individual
-
-- [ ] Aceitar o convite e confirmar acesso de escrita.
-- [ ] Clonar o projeto e acessar `Develop`.
-- [ ] Verificar Git e GCC e registrar a versão do compilador.
-- [ ] Compilar e executar a versão inicial quando estiver disponível.
 
 ## Atalho de compilação
 
