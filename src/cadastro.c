@@ -119,80 +119,80 @@ void cadastrarPaciente(void){
    }
    if (unidade_idade == ANOS && idade > 60) {
        classificacao = prioridade1;
-       printf("Paciente é pulseira vermelha\n");
+       printf("Paciente e pulseira vermelha\n");
    }
    if (!lerTextoCadastro("Descreva os sintomas: ", sintomas, sizeof sintomas)) return;
 
-   printf("Digite Sim ou Não para a classificação da urgência dos sintomas do paciente");
+   printf("Digite Sim ou Nao para a classificacao da urgencia dos sintomas do paciente");
    //bloco vermelho//
-   printf("O paciente está sem respirar, com falta de oxigênio ou lábios roxos, queimaduras graves ou feridas expostas:\n");
+   printf("O paciente esta sem respirar, com falta de oxigenio ou labios roxos, queimaduras graves ou feridas expostas:\n");
    if (!lerRespostaCadastro(resposta, sizeof resposta)) return;
    if(resposta[0]=='S' || resposta[0]=='s'){
     classificacao=prioridade1;
-    printf("Paciente é pulseira vermelha\n");
+    printf("Paciente e pulseira vermelha\n");
    }
    else{
-    printf("Existe hemorragia grave não controlada, choque ou pressão arterial muito baixa(PAS<90mmHg), ou fraturas expostas no corpo:\n");
+    printf("Existe hemorragia grave nao controlada, choque ou pressao arterial muito baixa(PAS<90mmHg), ou fraturas expostas no corpo:\n");
     if (!lerRespostaCadastro(resposta, sizeof resposta)) return;
     if(resposta[0]=='S' || resposta[0]=='s'){
       classificacao=prioridade1;
-      printf("Paciente é pulseira vermelha\n");
+      printf("Paciente e pulseira vermelha\n");
     }
     else{
-      printf("O paciente apresenta alteração no nível de consciência, confusão mental intensa, desmaios ou convulsões:\n");
+      printf("O paciente apresenta alteracao no nivel de consciencia, confusao mental intensa, desmaios ou convulsoes:\n");
       if (!lerRespostaCadastro(resposta, sizeof resposta)) return;
       if(resposta[0]=='S' || resposta[0]=='s'){
         classificacao=prioridade1;
-        printf("Paciente é pulseira vermelha\n");
+        printf("Paciente e pulseira vermelha\n");
       }
     }
    }
    if(classificacao==0){
     //bloco amarelo//
-    printf("O paciente relata dor aguda de forte intensidade(nota de 8 a 10 na escala de dor) que limita suas atividades diárias:\n");
+    printf("O paciente relata dor aguda de forte intensidade(nota de 8 a 10 na escala de dor) que limita suas atividades diarias:\n");
     if (!lerRespostaCadastro(resposta, sizeof resposta)) return;
     if(resposta[0]=='S' || resposta[0]=='s'){
       classificacao=prioridade2;
-      printf("Paciente é pulseira amarela\n");
+      printf("Paciente e pulseira amarela\n");
     }
     else{
-      printf("O paciente relata episódios de vômitos persistentes, enjoos e diarréias intensas, com forte desidratação:\n");
+      printf("O paciente relata episodios de vomitos persistentes, enjoos e diarreias intensas, com forte desidratacao:\n");
       if (!lerRespostaCadastro(resposta, sizeof resposta)) return;
       if(resposta[0]=='S' || resposta[0]=='s'){
         classificacao=prioridade2;
-        printf("Paciente é pulseira amarela\n");
+        printf("Paciente e pulseira amarela\n");
       }
       else{
-        printf("O paciente apresenta febre alta persistente acompahada de fortes dores de cabeça ou rigidez na nuca:\n");
+        printf("O paciente apresenta febre alta persistente acompahada de fortes dores de cabeca ou rigidez na nuca:\n");
         if (!lerRespostaCadastro(resposta, sizeof resposta)) return;
         if(resposta[0]=='S' || resposta[0]=='s'){
           classificacao=prioridade2;
-          printf("Paciente é pulseira amarela\n");
+          printf("Paciente e pulseira amarela\n");
         }
       }
     }
    }
    if(classificacao==0){
     //bloco verde//
-    printf("O paciente possui sintomas leves, como coriza, tosse leve ou dor de garganta, com duração superior a 24 horas:\n");
+    printf("O paciente possui sintomas leves, como coriza, tosse leve ou dor de garganta, com duracao superior a 24 horas:\n");
     if (!lerRespostaCadastro(resposta, sizeof resposta)) return;
     if(resposta[0]=='S' || resposta[0]=='s'){
       classificacao=prioridade3;
-      printf("Paciente é pulseira verde\n");
+      printf("Paciente e pulseira verde\n");
     }
     else{
       printf("O paciente apresenta traumas leves no corpo ou feridas superficiais na pele, sem febre ou desmaio:\n");
       if (!lerRespostaCadastro(resposta, sizeof resposta)) return;
       if(resposta[0]=='S' || resposta[0]=='s'){
         classificacao=prioridade3;
-        printf("Paciente é pulseira verde\n");
+        printf("Paciente e pulseira verde\n");
       }
       else{
-        printf("O paciente busca atendimento de rotina ou renovação de receita:\n");
+        printf("O paciente busca atendimento de rotina ou renovacao de receita:\n");
         if (!lerRespostaCadastro(resposta, sizeof resposta)) return;
         if(resposta[0]=='S' || resposta[0]=='s'){
           classificacao=prioridade3;
-          printf("Paciente é pulseira verde\n");
+          printf("Paciente e pulseira verde\n");
         }
       }
     }

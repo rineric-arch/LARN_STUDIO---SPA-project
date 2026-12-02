@@ -70,7 +70,7 @@ int main(void)
                 break;
 
             default:
-                    printf("opção invalida\n");
+                    printf("opcao invalida\n");
                     pausarTela();
                 break;
             }
