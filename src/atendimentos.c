@@ -38,7 +38,7 @@ void gerenciarAtendimento(void)
         case 0:
             break;
         default:
-            printf("opção invalida\n");
+            printf("opcao invalida\n");
             pausarTela();
             break;
         }
@@ -52,7 +52,7 @@ void iniciarAtendimento(void){
   int indice_primeiro=-1;
   printf("INICIANDO ATENDIMENTO\n");
 
-  printf("[1]Clínica Geral \n [2]Pediatria \n [3]Ortorpedia \n [4]Emergência");
+  printf("[1]Clinica Geral \n [2]Pediatria \n [3]Ortorpedia \n [4]Emergencia");
   printf("Digite o setor do paciente:\n");
   setor = lerInteiroValido("Setor (0 para voltar): ", 0, 4);
   if (setor == 0) return;
@@ -60,7 +60,7 @@ void iniciarAtendimento(void){
 
   for(i=0;i<totalPacientes;i++){
     if(pacientes[i].setor==setor && pacientes[i].status==EM_ATENDIMENTO){
-        printf("Existe um paciente sendo atendido nesse setor, aguarde a finalização do atendimento.\n");
+        printf("Existe um paciente sendo atendido nesse setor, aguarde a finalizacao do atendimento.\n");
         printf("Paciente %s\n", pacientes[i].nome);
         return;
     }
@@ -73,7 +73,7 @@ void iniciarAtendimento(void){
     }
   }
   if(indice_primeiro==-1){
-    printf("Não existem pacientes aguardando na fila de espera desse setor\n");
+    printf("Nao existem pacientes aguardando na fila de espera desse setor\n");
     return;
   }
 
@@ -376,7 +376,7 @@ void mostrarAtendimento(int i)
                 else if (atendimentos[i].turno == NOITE) nomeTurno = "Noite";
                 else if (atendimentos[i].turno == MADRUGADA) nomeTurno = "Madrugada";
                 printf("Setor: %s\n", nomeSetor);
-                printf("Classificação: %s\n", nomeClassificacao);
+                printf("Classificacao: %s\n", nomeClassificacao);
                 printf("Prioridade: %s\n", nomePrioridade);
                 printf("Turno: %s\n", nomeTurno);
                 int minutosTotais = atendimentos[i].duracao / 60;
