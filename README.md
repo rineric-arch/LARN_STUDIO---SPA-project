@@ -4,7 +4,7 @@ Projeto acadêmico de Programação e Algoritmos: sistema em C para gerenciar pa
 
 ## Situação do projeto
 
-Configuração inicial. Ainda não há código-fonte. Os comandos de compilação são um modelo para a estrutura proposta e deverão ser validados quando o código inicial for integrado.
+Integração básica das funcionalidades da equipe. Cadastro, fila, início de atendimento, alteração/exclusão, listagem e relatórios usam os mesmos dados em memória, preservando a organização e as estruturas originais. Busca, finalização, histórico, retorno e persistência foram finalizadas. 
 
 ## Ambiente
 
@@ -63,7 +63,7 @@ Abra a pasta pelo menu **Arquivo > Abrir Pasta** do VS Code. A branch existente 
 
 ## Compilar e executar
 
-Estrutura proposta para acordo na TK02, ainda não implementada:
+Estrutura utilizada:
 
 ```text
 src/       fontes .c, incluindo main.c
@@ -71,7 +71,7 @@ include/   cabeçalhos .h
 build/     resultados da compilação
 ```
 
-Quando os fontes estiverem diretamente em `src/`, compile da raiz do repositório no PowerShell:
+Compile da raiz do repositório no PowerShell:
 
 ```powershell
 New-Item -ItemType Directory -Force -Path build | Out-Null
@@ -106,7 +106,6 @@ Adicionar regras para arquivos operacionais e relatórios quando seus diretório
 - `main`: branch principal existente.
 - `Develop`: branch de integração existente.
 
-O fluxo de branches de tarefa, revisão e integração seguirá o acordo da equipe. Registrar aqui seus detalhes antes de concluir a TK03.
 
 ## Checklist individual
 
@@ -115,5 +114,6 @@ O fluxo de branches de tarefa, revisão e integração seguirá o acordo da equi
 - [ ] Verificar Git e GCC e registrar a versão do compilador.
 - [ ] Compilar e executar a versão inicial quando estiver disponível.
 
-A conclusão da TK03 depende das confirmações dos quatro integrantes, da escolha final do padrão C, do registro do fluxo acordado e da validação dos comandos com o código inicial.
+## Atalho de compilação
 
+Abra a raiz do projeto no VS Code. `.vscode/tasks.json` configura Ctrl+Shift+B para compilar todos os fontes com GCC. Salve e encerre a execução anterior antes de recompilar. Não versione executáveis ou dados de testes reais.
